@@ -281,9 +281,9 @@ cleanup:
     return NULL;
 }
 
-/* Helper function (recursive) to compute the topological graph of `v` (see _build_topo).
+/* Helper function (recursive) to compute the topological graph of `v` (see build_topo).
  * Returns 0 on success, -1 on failure. */
-static int _build_topo_rec(Value *v, SimpleSet *visited, Vector *topo) {
+static int build_topo_rec(Value *v, SimpleSet *visited, Vector *topo) {
     int contained = set_contains(visited, v);
     if (contained == -1) {
         MC_LOG_ERR("Call to set_contains failed");
@@ -294,8 +294,8 @@ static int _build_topo_rec(Value *v, SimpleSet *visited, Vector *topo) {
             return -1;
         }
         for (uint32_t i = 0; i < v->n_prevs; i++) {
-            if (_build_topo_rec(v->prev[i], visited, topo) == -1) {
-                MC_LOG_ERR_FMT("Call to _build_topo_rec failed at iteration %u", i);
+            if (build_topo_rec(v->prev[i], visited, topo) == -1) {
+                MC_LOG_ERR_FMT("Call to build_topo_rec failed at iteration %u", i);
                 return -1;
             }
         }
@@ -309,7 +309,7 @@ static int _build_topo_rec(Value *v, SimpleSet *visited, Vector *topo) {
 
 /* Builds the topological ordering of all values that `v` depends on.
  * Returns the vector containing the topologically ordered values. */
-static Vector *_build_topo(Value *v) {
+static Vector *build_topo(Value *v) {
     SimpleSet *visited = set_create();
     Vector *topo = NULL;
 
@@ -321,8 +321,8 @@ static Vector *_build_topo(Value *v) {
     topo = vector_create();
     MC_GUARD(topo == NULL, cleanup, "Call to vector_create failed");
 
-    MC_GUARD(_build_topo_rec(v, visited, topo) == -1, cleanup,
-             "Call to _build_topo_rec failed");
+    MC_GUARD(build_topo_rec(v, visited, topo) == -1, cleanup,
+             "Call to build_topo_rec failed");
 
     set_free(visited);
     return topo;
@@ -338,7 +338,7 @@ cleanup:
 /* Propagates gradients backward from `v`.
  * Returns 0 on success, -1 on failure. */
 int value_backward(Value *v) {
-	Vector *topo = _build_topo(v);
+	Vector *topo = build_topo(v);
 	if (topo == NULL) {
 		return -1;
 	}

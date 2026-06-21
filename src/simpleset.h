@@ -11,13 +11,13 @@
 #include <stdlib.h>
 #include <string.h>
 
-typedef struct _SimpleSetNode {
-    struct _SimpleSetNode **next;
+typedef struct SimpleSetNode {
+    struct SimpleSetNode **next;
     char value;
-} _SimpleSetNode;
+} SimpleSetNode;
 
 typedef struct {
-    _SimpleSetNode **first;
+    SimpleSetNode **first;
 } SimpleSet;
 
 SimpleSet *set_create(void);
